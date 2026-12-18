@@ -76,9 +76,31 @@
   <script>
     // Logging utility
     var outputConsole = document.getElementById("console");
+    var _titleStages = [
+      ['PSFree STAGE 1/3', 'PSFree 1/3: UAF SSV'],
+      ['PSFree STAGE 2/3', 'PSFree 2/3: Read Primitive'],
+      ['PSFree STAGE 3/3', 'PSFree 3/3: Arb R/W'],
+      ['Achieved Arbitrary R/W', 'PSFree done'],
+      ['Starting Lapse', 'Lapse: starting'],
+      ['Lapse Setup',   'Lapse: setup'],
+      ['Lapse STAGE 1', 'Lapse 1/5: Double free AIO'],
+      ['Lapse STAGE 2', 'Lapse 2/5: Leak kernel addr'],
+      ['Lapse STAGE 3', 'Lapse 3/5: Double free SKA'],
+      ['Lapse STAGE 4', 'Lapse 4/5: Arb kernel R/W'],
+      ['Lapse STAGE 5', 'Lapse 5/5: Patch kernel'],
+      ['Kernel exploit succeeded', '✓ Kernel patched'],
+      ['Homebrew Enabler loaded', '✓ Jailbroken'],
+      ['Error definition',        '✗ Error: retrying'],
+    ];
     window.log = function (msg, color) {
       if (color === undefined) color = "#cccccc";
       outputConsole.innerHTML += '<span style="color:' + color + '">' + msg + '</span><br>';
+      for (var i = 0; i < _titleStages.length; i++) {
+        if (msg.indexOf(_titleStages[i][0]) !== -1) {
+          document.title = _titleStages[i][1];
+          break;
+        }
+      }
     };
     // Event definitions
     window.addEventListener('error', function (event) {
@@ -155,8 +177,17 @@
         }
       }, 1000);
     }
-    // Autostart countdown when page refresh
+    // Autostart countdown when page loads.
+    // If this is a reload (PSFree auto-retry), fire immediately.
     window.addEventListener('load', function () {
+      var isReload = (performance && performance.navigation &&
+                      performance.navigation.type === 1) ||
+                     (performance && performance.getEntriesByType &&
+                      performance.getEntriesByType('navigation')[0] &&
+                      performance.getEntriesByType('navigation')[0].type === 'reload');
+      if (isReload) {
+        countdownValue = 1;
+      }
       restartCountdown();
     });
   </script>

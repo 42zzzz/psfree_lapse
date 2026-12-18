@@ -72,10 +72,12 @@
     function DLProgress(e) {
       if (!e || !e.total) return;
       var percent = (Math.round((e.loaded / e.total) * 100));
+      document.title = 'Caching... ' + percent + '%';
       window.log("[CACHE] Downloading... " + percent + "% complete.");
     }
     // On cache complete
     function DisplayCacheProgress() {
+      document.title = 'Cache ready: reloading';
       window.log(" ");
       window.log("[SUCCESS] Cache installed successfully.");
       window.log("Page will reload in 3 seconds...");
@@ -86,6 +88,7 @@
     }
     // On error
     function DLError(e) {
+      document.title = 'Cache error';
       window.log(" ");
       window.log("[CACHE ERROR] An error occured during Cache...");
       window.log("[CACHE ERROR] Check if payload.bin file included in the directory!!!");

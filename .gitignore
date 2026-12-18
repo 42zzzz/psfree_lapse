@@ -1,0 +1,16 @@
+# User-provided payload — never commit
+payload.bin
+
+# PyInstaller build output
+build/
+dist/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Local reference folders and tool state
+psfree-lapse-main by Al-Azif/
+.claude/
