@@ -4,77 +4,37 @@
     <title>PS4 Jailbreak</title>
     <script src="./bundle.js"></script>
     <style>
-      body {
-        background-image: url("bg.jpg");
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-color: #252526;
-        color: #cccccc;
-        font-family: "Segoe UI", Tahoma, sans-serif;
-        text-align: center;
-      }
-      h2 {
-        margin-bottom: 20px;
-      }
-      #console {
+      html, body {
+        margin: 0;
+        padding: 16px;
+        background: #000;
+        color: #fff;
         font-family: monospace;
-        background-color: #1e1e1e;
-        color: #cccccc;
-        border: 1px solid #3c3c3c;
-        padding: 12px;
-        border-radius: 6px;
-        margin-top: 20px;
-        text-align: left;
+        font-size: 14px;
       }
       #jailbreakBtn {
-        margin-top: 20px;
-        padding: 12px 24px;
-        font-size: 18px;
-        font-weight: bold;
-        background: #007acc;
+        background: #000;
         color: #fff;
-        border: none;
-        border-radius: 6px;
+        border: 1px solid #fff;
+        font: inherit;
+        padding: 6px 14px;
         cursor: pointer;
+        margin-bottom: 12px;
       }
-      #jailbreakBtn:disabled {
-        background: #555555;
-        color: #aaaaaa;
-        cursor: not-allowed;
-      }
-      #jailbreakBtn:not(:disabled):hover {
-        background: #005a9e;
-      }
-      footer {
-        margin-top: 30px;
-        font-size: 14px;
-        color: #888;
-      }
+      #jailbreakBtn:disabled { color: #666; border-color: #666; cursor: not-allowed; }
+      #console { white-space: pre-wrap; }
     </style>
     <script>
-      if (window.applicationCache.status === 0) { // 0: UNCACHED
+      if (window.applicationCache && window.applicationCache.status === 0) {
         window.location.replace("cache.html");
       }
     </script>
   </head>
   <body>
-    <h2>PSFree: A PS4 7.00 - 9.60 Exploit Chain</h2>
-    <div>
-      <button id="jailbreakBtn">Start Jailbreak</button>
-    </div>
-    <div style="margin-top: 15px;">
-      <label style="font-size: 16px;">
-        <input type="checkbox" id="autoRunCheck" checked>
-        Autorun in <span id="countdown">5</span> seconds
-      </label>
-    </div>
+    <button id="jailbreakBtn">Start Jailbreak</button>
     <pre id="console"></pre>
-    <footer>
-      UI Designed by <strong>Feyzee</strong>
-    </footer>
   </body>
   <script>
-    // Logging utility
     var outputConsole = document.getElementById("console");
     var _titleStages = [
       ['PSFree STAGE 1/3', 'PSFree 1/3: UAF SSV'],
@@ -88,12 +48,12 @@
       ['Lapse STAGE 3', 'Lapse 3/5: Double free SKA'],
       ['Lapse STAGE 4', 'Lapse 4/5: Arb kernel R/W'],
       ['Lapse STAGE 5', 'Lapse 5/5: Patch kernel'],
-      ['Kernel exploit succeeded', '✓ Kernel patched'],
-      ['Homebrew Enabler loaded', '✓ Jailbroken'],
-      ['Error definition',        '✗ Error: retrying'],
+      ['Kernel exploit succeeded', 'Kernel patched'],
+      ['Homebrew Enabler loaded', 'Jailbroken'],
+      ['Error definition',        'Error: retrying'],
     ];
     window.log = function (msg, color) {
-      if (color === undefined) color = "#cccccc";
+      if (color === undefined) color = "#fff";
       outputConsole.innerHTML += '<span style="color:' + color + '">' + msg + '</span><br>';
       for (var i = 0; i < _titleStages.length; i++) {
         if (msg.indexOf(_titleStages[i][0]) !== -1) {
@@ -102,93 +62,29 @@
         }
       }
     };
-    // Event definitions
     window.addEventListener('error', function (event) {
       var reason = event.error;
       var msg = 'Unhandled error\n';
       if (reason) {
         msg += reason + '\n';
-        if (reason.sourceURL)
-          msg += reason.sourceURL;
-        if (reason.line)
-          msg += ':' + reason.line;
-        if (reason.column)
-          msg += ':' + reason.column;
-        if (reason.stack)
-          msg += '\n' + reason.stack;
+        if (reason.sourceURL) msg += reason.sourceURL;
+        if (reason.line)   msg += ':' + reason.line;
+        if (reason.column) msg += ':' + reason.column;
+        if (reason.stack)  msg += '\n' + reason.stack;
       } else {
         msg += 'No error object';
       }
       alert(msg);
       return true;
     });
-    var autoRunEnabled = true;
-    var countdownValue = 5;
-    var countdownTimer = null;
-    // Button click
     document.getElementById("jailbreakBtn").addEventListener("click", function () {
-      // Disable to prevent double click
       document.getElementById("jailbreakBtn").disabled = true;
-      document.getElementById("autoRunCheck").disabled = true;
-      document.getElementById("autoRunCheck").checked = false;
-      document.getElementById("countdown").textContent = "-";
-      if (countdownTimer !== null) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
-      outputConsole.textContent = ""; // Clear console log
+      outputConsole.textContent = "";
       try {
         doJailBreak();
       } catch (error) {
-        window.log("An error occured during exploit: " + error, "red");
+        window.log("Error: " + error, "#ff6060");
       }
-    });
-    // Autorun system
-    var autoRunCheck = document.getElementById('autoRunCheck');
-    var countdownSpan = document.getElementById('countdown');
-    var jailbreakBtn = document.getElementById('jailbreakBtn');
-    // Checkbox control
-    autoRunCheck.addEventListener('change', function () {
-      autoRunEnabled = autoRunCheck.checked;
-      if (!autoRunEnabled) {
-        // Cancel countdown
-        clearInterval(countdownTimer);
-        countdownSpan.textContent = "-";
-      } else {
-        // Restart countdown
-        restartCountdown();
-      }
-    });
-    // Restart countdown
-    function restartCountdown() {
-      clearInterval(countdownTimer);
-      countdownValue = 5;
-      countdownSpan.textContent = countdownValue;
-      countdownTimer = setInterval(function () {
-        if (!autoRunEnabled) {
-          clearInterval(countdownTimer);
-          return;
-        }
-        countdownValue--;
-        countdownSpan.textContent = countdownValue;
-        if (countdownValue <= 0) {
-          clearInterval(countdownTimer);
-          jailbreakBtn.click();  // Call click function
-        }
-      }, 1000);
-    }
-    // Autostart countdown when page loads.
-    // If this is a reload (PSFree auto-retry), fire immediately.
-    window.addEventListener('load', function () {
-      var isReload = (performance && performance.navigation &&
-                      performance.navigation.type === 1) ||
-                     (performance && performance.getEntriesByType &&
-                      performance.getEntriesByType('navigation')[0] &&
-                      performance.getEntriesByType('navigation')[0].type === 'reload');
-      if (isReload) {
-        countdownValue = 1;
-      }
-      restartCountdown();
     });
   </script>
 </html>

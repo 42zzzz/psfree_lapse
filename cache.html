@@ -3,106 +3,67 @@
     <meta charset="utf-8">
     <title>PS4 Jailbreak</title>
     <style>
-      body {
-        background-color: #252526;
-        color: #cccccc;
-        font-family: "Segoe UI", Tahoma, sans-serif;
-        text-align: center;
-      }
-      h2 {
-        margin-bottom: 20px;
-      }
-      #console {
+      html, body {
+        margin: 0;
+        padding: 16px;
+        background: #000;
+        color: #fff;
         font-family: monospace;
-        background-color: #1e1e1e;
-        color: #cccccc;
-        border: 1px solid #3c3c3c;
-        padding: 12px;
-        border-radius: 6px;
-        margin-top: 20px;
-        text-align: left;
+        font-size: 14px;
       }
       #jailbreakBtn {
-        margin-top: 20px;
-        padding: 12px 24px;
-        font-size: 18px;
-        font-weight: bold;
-        border: none;
-        border-radius: 6px;
-        background: #555555;
-        color: #aaaaaa;
+        background: #000;
+        color: #666;
+        border: 1px solid #666;
+        font: inherit;
+        padding: 6px 14px;
         cursor: not-allowed;
-        opacity: 0.7;
-        box-shadow: none;
+        margin-bottom: 12px;
       }
-      footer {
-        margin-top: 30px;
-        font-size: 14px;
-        color: #888;
-      }
+      label { color: #666; }
+      #console { white-space: pre-wrap; }
     </style>
   </head>
   <body>
-    <h2>PS4 Exploit Chain</h2>
-    <div>
-      <button id="jailbreakBtn">Start Jailbreak</button>
-    </div>
-    <div style="margin-top: 15px;">
-      <label style="font-size: 16px;">
-        <input type="checkbox" id="autoRunCheck" disabled>
-        Autorun disabled
-      </label>
-    </div>
+    <button id="jailbreakBtn" disabled>Start Jailbreak</button>
+    <div><label><input type="checkbox" id="autoRunCheck" disabled> Autorun disabled</label></div>
     <pre id="console"></pre>
-    <footer>
-      UI Designed by <strong>Feyzee</strong>
-    </footer>
   </body>
   <script>
-    // Clear history and prevent back navigation
     history.replaceState(null, null, 'index.html');
     var histlength = history.length;
     history.go(-histlength);
-    // Logging utility
+
     var outputConsole = document.getElementById("console");
     window.log = function (msg) {
       outputConsole.textContent += msg + "\n";
     };
-    // Download progress (% display)
     function DLProgress(e) {
       if (!e || !e.total) return;
-      var percent = (Math.round((e.loaded / e.total) * 100));
+      var percent = Math.round((e.loaded / e.total) * 100);
       document.title = 'Caching... ' + percent + '%';
-      window.log("[CACHE] Downloading... " + percent + "% complete.");
+      window.log("[CACHE] " + percent + "%");
     }
-    // On cache complete
     function DisplayCacheProgress() {
-      document.title = 'Cache ready: reloading';
-      window.log(" ");
-      window.log("[SUCCESS] Cache installed successfully.");
-      window.log("Page will reload in 3 seconds...");
-      // Delay to show success message before navigation
-      setTimeout(function() { window.log("Reloading..."); }, 2000);
-      // Navigate back to index.html to load the exploit from cache
-      setTimeout(function() { location.reload(); }, 3000);
+      document.title = 'Cache ready';
+      window.log("");
+      window.log("[OK] cache installed.");
+      window.log("reloading...");
+      setTimeout(function() { location.reload(); }, 1500);
     }
-    // On error
     function DLError(e) {
       document.title = 'Cache error';
-      window.log(" ");
-      window.log("[CACHE ERROR] An error occured during Cache...");
-      window.log("[CACHE ERROR] Check if payload.bin file included in the directory!!!");
+      window.log("");
+      window.log("[ERROR] cache failed.");
+      window.log("[ERROR] check payload.bin is present.");
     }
-    // Event listeners
     window.applicationCache.addEventListener("progress", DLProgress, false);
     window.applicationCache.addEventListener("error", DLError, false);
     window.applicationCache.oncached = function(e) { DisplayCacheProgress(); };
     window.applicationCache.onupdateready = function(e) { DisplayCacheProgress(); };
-    // Initialization message on DOM load
     document.addEventListener('DOMContentLoaded', function () {
-      outputConsole.textContent = ""; // Clear console log
-      window.log("AppCache download initiating...");
-      window.log("Please wait, this may take a few seconds.");
+      outputConsole.textContent = "";
+      window.log("caching...");
     });
   </script>
 </html>
